@@ -24,6 +24,7 @@ STORY_SIZE = 14
 STORY_LEADING = 18
 PROBLEMS_PER_PAGE = 5
 STUDENT_PAGES = 20
+DEFAULT_TITLE = "Addition and Subtraction Word Problems"
 
 # Each item is one single-step story. {a} and {b} are the only numbers.
 RAW_PROBLEMS = [
@@ -1096,11 +1097,11 @@ def draw_page_number(c, page, total):
     c.drawCentredString(PAGE_W / 2, 24, label)
 
 
-def draw_student_header(c):
+def draw_student_header(c, title=DEFAULT_TITLE):
     y = PAGE_H - 42
     c.setFillColorRGB(0, 0, 0)
     c.setFont("Helvetica-Bold", 16)
-    c.drawString(LEFT, y, "Addition and Subtraction Word Problems")
+    c.drawString(LEFT, y, title)
 
     y -= 28
     c.setFont("Helvetica", STORY_SIZE)
@@ -1154,15 +1155,15 @@ def draw_problem(c, number, problem, slot_top, slot_height):
     c.line(LEFT + number_width + answer_width, answer_y - 2, PAGE_W - RIGHT, answer_y - 2)
 
 
-def write_student_packet(path, problems):
+def write_student_packet(path, problems, title=DEFAULT_TITLE):
     c = canvas.Canvas(str(path), pagesize=letter)
-    c.setTitle("Addition and Subtraction Word Problems")
+    c.setTitle(title)
     content_bottom = 46
 
     for page in range(STUDENT_PAGES):
         if page:
             c.showPage()
-        content_top = draw_student_header(c)
+        content_top = draw_student_header(c, title)
         slot_height = (content_top - content_bottom) / PROBLEMS_PER_PAGE
         start = page * PROBLEMS_PER_PAGE
         for offset in range(PROBLEMS_PER_PAGE):
@@ -1198,11 +1199,11 @@ def answer_key_pages(problems):
     return pages
 
 
-def write_answer_key(path, problems):
+def write_answer_key(path, problems, title=DEFAULT_TITLE):
     pages = answer_key_pages(problems)
     total = len(pages)
     c = canvas.Canvas(str(path), pagesize=letter)
-    c.setTitle("Answer Key: Addition and Subtraction Word Problems")
+    c.setTitle(f"Answer Key: {title}")
 
     for page_index, entries in enumerate(pages):
         if page_index:
@@ -1213,7 +1214,7 @@ def write_answer_key(path, problems):
         c.drawString(LEFT, y, "Answer Key")
         y -= 22
         c.setFont("Helvetica", STORY_SIZE)
-        c.drawString(LEFT, y, "Addition and Subtraction Word Problems")
+        c.drawString(LEFT, y, title)
         y -= 16
         c.setStrokeColorRGB(0, 0, 0)
         c.setLineWidth(1)

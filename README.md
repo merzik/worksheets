@@ -43,6 +43,7 @@ Story starters and other pages that ask the student to write.
 | Folder | What belongs here |
 | --- | --- |
 | `prompts/` | Story beginnings with lined space to continue the story |
+| `thankful/` | A lined page for writing what the student is thankful for |
 | `descriptive-sentences/` | Sentences where the student adds adjectives to marked nouns |
 
 ## How we add a worksheet
@@ -58,9 +59,13 @@ Needs Python 3. ReportLab is listed in `requirements.txt`.
 ```
 pip install -r requirements.txt
 python scripts/word_problems_2digit.py
+python scripts/word_problems_2digit_fall_winter.py
 python scripts/word_problems_2digit_multistep.py
+python scripts/word_problems_2digit_multistep_fall_winter.py
 python scripts/word_problems_onestep.py
+python scripts/word_problems_onestep_fall_winter.py
 python scripts/word_problems.py
+python scripts/word_problems_fall_winter.py
 python scripts/subtraction_3digit.py
 python scripts/addition_subtraction_2digit.py
 python scripts/addition_subtraction_1digit.py
@@ -75,6 +80,7 @@ python scripts/writing_prompts.py halloween
 python scripts/writing_prompts.py thanksgiving
 python scripts/writing_prompts.py winter
 python scripts/descriptive_sentences.py
+python scripts/thankful_writing.py
 python scripts/cvc_short_vowels.py
 python scripts/ccvc_cvcc.py
 python scripts/long_vowels.py
@@ -126,6 +132,16 @@ The script does the arithmetic. It stops without writing the PDFs if a problem b
 
 Keep a story to two short sentences so it fits.
 
+A fall-and-winter companion uses the same 20 pages, 100 problems, and two-digit rules. Stories are about the harvest and about snow. The header says "Fall and Winter Word Problems."
+
+| | |
+| --- | --- |
+| Script | `scripts/word_problems_2digit_fall_winter.py` |
+| Student packet | `math/word-problems/addition-subtraction-2-digit-fall-winter.pdf` |
+| Answer key | `math/word-problems/addition-subtraction-2-digit-fall-winter-answer-key.pdf` |
+
+The companion reuses the layout in `scripts/word_problems_2digit.py`. Stories live in `FALL_ADD`, `FALL_SUB`, `WINTER_ADD`, and `WINTER_SUB`. There are 49 additions and 51 subtractions.
+
 ### Single-step addition and subtraction (3-digit)
 
 | | |
@@ -169,6 +185,16 @@ The script does the arithmetic. It stops without writing the PDFs if a problem b
 - A story is too long to fit above its answer line
 
 Keep a story to two short sentences so it fits.
+
+A fall-and-winter companion uses the same 20 pages, 100 problems, and three-digit rules. The header says "Fall and Winter Word Problems."
+
+| | |
+| --- | --- |
+| Script | `scripts/word_problems_onestep_fall_winter.py` |
+| Student packet | `math/word-problems/addition-subtraction-3-digit-fall-winter.pdf` |
+| Answer key | `math/word-problems/addition-subtraction-3-digit-fall-winter-answer-key.pdf` |
+
+The companion reuses the layout in `scripts/word_problems_onestep.py`. Stories live in `FALL_ADD`, `FALL_SUB`, `WINTER_ADD`, and `WINTER_SUB`. There are 49 additions and 51 subtractions.
 
 ### Multi-step addition and subtraction (2-digit)
 
@@ -217,6 +243,16 @@ The script does the arithmetic. It stops without writing the PDFs if a problem b
 
 Keep a story to two or three short sentences so it fits.
 
+A fall-and-winter companion uses the same 10 pages, 50 problems, and two-digit rules. The header says "Fall and Winter Word Problems."
+
+| | |
+| --- | --- |
+| Script | `scripts/word_problems_2digit_multistep_fall_winter.py` |
+| Student packet | `math/word-problems/addition-subtraction-2-digit-multistep-fall-winter.pdf` |
+| Answer key | `math/word-problems/addition-subtraction-2-digit-multistep-fall-winter-answer-key.pdf` |
+
+The companion reuses the layout in `scripts/word_problems_2digit_multistep.py`. Stories live in `PLUS_PLUS`, `PLUS_MINUS`, `MINUS_PLUS`, and `MINUS_MINUS`. The mix is 15 additions of two steps, 10 addition-then-subtraction, 12 subtraction-then-addition, and 13 subtractions of two steps.
+
 ### Multi-step addition and subtraction (3-digit)
 
 | | |
@@ -262,6 +298,16 @@ The script does the arithmetic. It stops without writing the PDFs if a problem b
 - A story is too long to fit above its answer line
 
 Keep a story to two or three short sentences so it fits.
+
+A fall-and-winter companion uses the same 10 pages, 50 problems, and three-digit rules. The header says "Fall and Winter Word Problems."
+
+| | |
+| --- | --- |
+| Script | `scripts/word_problems_fall_winter.py` |
+| Student packet | `math/word-problems/addition-subtraction-3-digit-multistep-fall-winter.pdf` |
+| Answer key | `math/word-problems/addition-subtraction-3-digit-multistep-fall-winter-answer-key.pdf` |
+
+The companion reuses the layout in `scripts/word_problems.py`. Stories live in `PLUS_PLUS`, `PLUS_MINUS`, `MINUS_PLUS`, and `MINUS_MINUS`. The mix is 15 additions of two steps, 10 addition-then-subtraction, 12 subtraction-then-addition, and 13 subtractions of two steps.
 
 ### 3-digit subtraction
 
@@ -468,6 +514,15 @@ Each student packet is US Letter, 5 pages. Each page is one story starter for th
 - Each page has a name line, a date line, and a page number such as “Page 3 of 5”
 
 Prompts live in `PACKETS` in the script. Run with no arguments to rebuild every theme, or pass `fall`, `halloween`, `thanksgiving`, or `winter`. Each prompt needs a title, an image filename in `writing/prompts/images/`, and a starter paragraph.
+
+### Thankful writing page
+
+| | |
+| --- | --- |
+| Script | `scripts/thankful_writing.py` |
+| Student page | `writing/thankful/i-am-thankful-for.pdf` |
+
+One US Letter page. The heading says "I am thankful for..." with autumn leaves beside it. The rest of the page is blank writing lines. The page has a name line and a date line.
 
 ### Descriptive adjectives
 

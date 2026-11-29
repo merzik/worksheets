@@ -145,6 +145,16 @@ A fall-and-winter companion uses the same 20 pages, 100 problems, and two-digit 
 
 The companion reuses the layout in `scripts/word_problems_2digit.py`. Stories live in `FALL_ADD`, `FALL_SUB`, `WINTER_ADD`, and `WINTER_SUB`. There are 49 additions and 51 subtractions.
 
+### Single-step addition and subtraction (2-digit), set 2
+
+| | |
+| --- | --- |
+| Script | `scripts/word_problems_2digit_set2.py` |
+| Student packet | `math/word-problems/addition-subtraction-2-digit-2.pdf` |
+| Answer key | `math/word-problems/addition-subtraction-2-digit-2-answer-key.pdf` |
+
+The second set reuses the layout and story templates from the 2-digit worksheet. It builds 100 one-step problems with deterministic, two-digit numbers that are not combinations used in set 1 or the fall-and-winter companion.
+
 ### Single-step addition and subtraction (3-digit)
 
 | | |
@@ -355,6 +365,16 @@ Each page is a 5 by 5 grid of vertical 3-digit problems. Problems that need regr
 | Answer key | `math/addition-subtraction/addition-subtraction-2-digit-answer-key.pdf` |
 
 Each page is a 5 by 5 grid of vertical 2-digit problems. Addition and subtraction are mixed. Both numbers and the answer are from 10 to 99. Problems are numbered 1–25 on every page, and the pages are numbered, such as “Page 3 of 50.”
+
+### 2-digit addition and subtraction, set 2
+
+| | |
+| --- | --- |
+| Script | `scripts/addition_subtraction_2digit_set2.py` |
+| Student packet | `math/addition-subtraction/addition-subtraction-2-digit-2.pdf` |
+| Answer key | `math/addition-subtraction/addition-subtraction-2-digit-2-answer-key.pdf` |
+
+The second set reuses the 50-page grid layout and deterministic generation pattern. It has 1,250 new equation combinations that do not appear in set 1.
 
 ### Single-digit addition and subtraction
 

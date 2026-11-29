@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build Grade 1 character, setting, and order packets.
+"""Build character, setting, and order packets for grades 1 through 5.
 
 Each student page is one story on the top half. The bottom half asks
 who the main character is, what the setting is, and then has the student
 number four events in the order they happened. A compact answer key is
-written beside the packet.
+written beside each packet.
 """
 
 import copy
@@ -20,9 +20,7 @@ from reportlab.pdfgen import canvas
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from passages_elements.grade1 import PASSAGES
-
-OUT_ROOT = ROOT / "reading-comp" / "grade-1"
+OUT_ROOT = ROOT / "reading-comp"
 STUDENT_NAME = "character-setting-order.pdf"
 KEY_NAME = "character-setting-order-answer-key.pdf"
 
@@ -30,8 +28,6 @@ PAGE_W, PAGE_H = letter
 LEFT = 40
 RIGHT = 40
 PASSAGE_COUNT = 30
-FONT_SIZE = 16
-QUESTION_SIZE = 13
 STORY_TOP = 714
 STORY_BOTTOM = 420
 STORY_H = STORY_TOP - STORY_BOTTOM
@@ -39,7 +35,6 @@ QUESTION_TOP = 390
 MC_H = 107
 ORDER_H = 132
 QUESTION_GAP = 6
-SEED = 101
 LETTERS = "ABCD"
 ORDER_ROW = 22
 ORDER_BLANK = 32
@@ -178,16 +173,18 @@ def place_events(passages, seed):
         ]
 
 
-def validate(passages):
+def validate(passages, spec):
     errors = []
-    label = "Grade 1"
+    label = spec["label"]
+    font_size = spec["font_size"]
+    question_size = spec["question_size"]
     if len(passages) != PASSAGE_COUNT:
         errors.append(f"{label}: expected {PASSAGE_COUNT} passages, got {len(passages)}")
         return errors
 
     width = content_width()
     text_width = width - 16
-    target = story_line_target(FONT_SIZE)
+    target = story_line_target(font_size)
     line_counts = []
     titles = set()
     longest_correct = 0
@@ -211,7 +208,7 @@ def validate(passages):
         paragraphs = [part for part in passage["text"].split("\n\n") if part.strip()]
         if not 2 <= len(paragraphs) <= 4:
             errors.append(f"{where} has {len(paragraphs)} paragraphs (need 2-4)")
-        lines = passage_lines(passage["text"], FONT_SIZE, text_width)
+        lines = passage_lines(passage["text"], font_size, text_width)
         line_counts.append(len(lines))
         if not target - 4 <= len(lines) <= target + 1:
             errors.append(
@@ -247,15 +244,15 @@ def validate(passages):
             if pinned != question["correct"]:
                 errors.append(f"{where} question {q_index} key does not match {pinned!r}")
             stem_lines = wrap_text(
-                f"{q_index}. {stem}", "Helvetica-Bold", QUESTION_SIZE, text_width - 8
+                f"{q_index}. {stem}", "Helvetica-Bold", question_size, text_width - 8
             )
             if len(stem_lines) > 1:
                 errors.append(f"{where} question {q_index} stem wraps past 1 line")
-            if _mc_height(len(stem_lines)) > MC_H:
+            if _mc_height(len(stem_lines), question_size) > MC_H:
                 errors.append(f"{where} question {q_index} does not fit in its box")
             choice_width = text_width - 62
             for letter, choice in zip(LETTERS, choices):
-                if not _fits(choice, "Helvetica", QUESTION_SIZE, choice_width):
+                if not _fits(choice, "Helvetica", question_size, choice_width):
                     errors.append(
                         f"{where} choice {letter} does not fit on one line: {choice}"
                     )
@@ -265,10 +262,10 @@ def validate(passages):
             if others and correct_len >= max(others) + 10:
                 longest_correct += 1
         order_stem = "3. Number these in the order they happened in the story."
-        order_lines = wrap_text(order_stem, "Helvetica-Bold", QUESTION_SIZE, text_width - 8)
+        order_lines = wrap_text(order_stem, "Helvetica-Bold", question_size, text_width - 8)
         if len(order_lines) > 1:
             errors.append(f"{where} order direction wraps past 1 line")
-        if _order_height(len(order_lines)) > ORDER_H:
+        if _order_height(len(order_lines), question_size) > ORDER_H:
             errors.append(f"{where} order box does not fit")
         numbers = [item["number"] for item in passage["printed"]]
         if sorted(numbers) != [1, 2, 3, 4]:
@@ -277,7 +274,7 @@ def validate(passages):
             errors.append(f"{where} events are already in order")
         event_width = text_width - 56
         for item in passage["printed"]:
-            if not _fits(item["text"], "Helvetica", QUESTION_SIZE, event_width):
+            if not _fits(item["text"], "Helvetica", question_size, event_width):
                 errors.append(f"{where} event does not fit on one line: {item['text']}")
             shared = set(content_words(item["text"])) & story_words
             if not shared:
@@ -287,14 +284,14 @@ def validate(passages):
 
     if line_counts:
         longest = max(line_counts)
-        leading = _leading_for(FONT_SIZE, longest)
-        if leading < FONT_SIZE + 3:
+        leading = _leading_for(font_size, longest)
+        if leading < font_size + 3:
             errors.append(
                 f"{label}: longest story needs leading {leading:.1f} "
-                f"(minimum is {FONT_SIZE + 3})"
+                f"(minimum is {font_size + 3})"
             )
         shortest = min(line_counts)
-        used = _text_height(FONT_SIZE, shortest, leading)
+        used = _text_height(font_size, shortest, leading)
         if used < STORY_H * 0.78:
             errors.append(
                 f"{label}: shortest story fills only {used / STORY_H:.0%} of the half page"
@@ -324,8 +321,7 @@ def _leading_for(font_size, line_count):
     return room / (line_count - 1)
 
 
-def _mc_height(stem_lines):
-    size = QUESTION_SIZE
+def _mc_height(stem_lines, size):
     leading = size + 3
     height = 8 + size + (stem_lines - 1) * leading
     height += 6
@@ -334,8 +330,7 @@ def _mc_height(stem_lines):
     return height
 
 
-def _order_height(stem_lines):
-    size = QUESTION_SIZE
+def _order_height(stem_lines, size):
     leading = size + 3
     height = 8 + size + (stem_lines - 1) * leading
     height += 8
@@ -344,13 +339,12 @@ def _order_height(stem_lines):
     return height
 
 
-def draw_header(c, title):
+def draw_header(c, title, grade):
     y = PAGE_H - 34
     c.setFillColorRGB(0, 0, 0)
     c.setFont("Helvetica-Bold", 16)
     c.drawString(LEFT, y, title)
     c.setFont("Helvetica", 11)
-    grade = "Grade 1"
     grade_width = pdfmetrics.stringWidth(grade, "Helvetica", 11)
     c.drawString(PAGE_W - RIGHT - grade_width, y + 1, grade)
     y -= 26
@@ -397,21 +391,24 @@ def draw_direction(c):
     )
 
 
-def draw_questions(c, passage):
+def draw_questions(c, passage, question_size):
     width = content_width()
     text_width = width - 16
     top = QUESTION_TOP
     for index, question in enumerate(passage["questions"], start=1):
-        _draw_choices(c, LEFT, top, width, MC_H, index, question, text_width)
+        _draw_choices(
+            c, LEFT, top, width, MC_H, index, question, text_width, question_size
+        )
         top -= MC_H + QUESTION_GAP
-    _draw_order(c, LEFT, top, width, ORDER_H, passage["printed"], text_width)
+    _draw_order(
+        c, LEFT, top, width, ORDER_H, passage["printed"], text_width, question_size
+    )
 
 
-def _draw_choices(c, x, top, width, height, number, question, text_width):
+def _draw_choices(c, x, top, width, height, number, question, text_width, size):
     c.setStrokeColorRGB(0, 0, 0)
     c.setLineWidth(1.1)
     c.rect(x, top - height, width, height, stroke=1, fill=0)
-    size = QUESTION_SIZE
     stem_leading = size + 3
     choice_leading = size + 3
     stem_lines = wrap_text(
@@ -420,7 +417,7 @@ def _draw_choices(c, x, top, width, height, number, question, text_width):
         size,
         text_width - 8,
     )
-    block = _mc_height(len(stem_lines))
+    block = _mc_height(len(stem_lines), size)
     y = top - max(8, (height - block) / 2) - size
     c.setFillColorRGB(0, 0, 0)
     c.setFont("Helvetica-Bold", size)
@@ -441,15 +438,14 @@ def _draw_choices(c, x, top, width, height, number, question, text_width):
         y -= choice_leading
 
 
-def _draw_order(c, x, top, width, height, events, text_width):
+def _draw_order(c, x, top, width, height, events, text_width, size):
     c.setStrokeColorRGB(0, 0, 0)
     c.setLineWidth(1.1)
     c.rect(x, top - height, width, height, stroke=1, fill=0)
-    size = QUESTION_SIZE
     stem_leading = size + 3
     stem = "3. Number these in the order they happened in the story."
     stem_lines = wrap_text(stem, "Helvetica-Bold", size, text_width - 8)
-    block = _order_height(len(stem_lines))
+    block = _order_height(len(stem_lines), size)
     y = top - max(8, (height - block) / 2) - size
     c.setFillColorRGB(0, 0, 0)
     c.setFont("Helvetica-Bold", size)
@@ -468,23 +464,24 @@ def _draw_order(c, x, top, width, height, events, text_width):
         y -= ORDER_ROW
 
 
-def write_student_packet(path, passages):
+def write_student_packet(path, passages, spec):
+    font_size = spec["font_size"]
     width = content_width()
     text_width = width - 16
     longest = max(
-        len(passage_lines(passage["text"], FONT_SIZE, text_width))
+        len(passage_lines(passage["text"], font_size, text_width))
         for passage in passages
     )
-    leading = min(FONT_SIZE + 6, _leading_for(FONT_SIZE, longest))
+    leading = min(font_size + 6, _leading_for(font_size, longest))
     c = canvas.Canvas(str(path), pagesize=letter)
-    c.setTitle("Grade 1 Character, Setting, and Order")
+    c.setTitle(f"{spec['label']} Character, Setting, and Order")
     for index, passage in enumerate(passages, start=1):
         if index > 1:
             c.showPage()
-        draw_header(c, passage["title"])
-        draw_story(c, passage["text"], FONT_SIZE, leading)
+        draw_header(c, passage["title"], spec["label"])
+        draw_story(c, passage["text"], font_size, leading)
         draw_direction(c)
-        draw_questions(c, passage)
+        draw_questions(c, passage, spec["question_size"])
         draw_footer(c, index, len(passages))
     c.save()
     return leading
@@ -534,12 +531,13 @@ def pack_key_pages(entries):
     return pages
 
 
-def write_answer_key(path, passages):
+def write_answer_key(path, passages, spec):
+    title = f"{spec['label']} Character, Setting, and Order"
     width = content_width()
     pages = pack_key_pages(key_entries(passages, width))
     total = len(pages)
     c = canvas.Canvas(str(path), pagesize=letter)
-    c.setTitle("Answer Key: Grade 1 Character, Setting, and Order")
+    c.setTitle(f"Answer Key: {title}")
     for page_index, entries in enumerate(pages):
         if page_index:
             c.showPage()
@@ -549,7 +547,7 @@ def write_answer_key(path, passages):
         c.drawString(LEFT, y, "Answer Key")
         y -= 18
         c.setFont("Helvetica", 13)
-        c.drawString(LEFT, y, "Grade 1 Character, Setting, and Order")
+        c.drawString(LEFT, y, title)
         y -= 10
         c.setStrokeColorRGB(0, 0, 0)
         c.setLineWidth(1)
@@ -567,24 +565,93 @@ def write_answer_key(path, passages):
     return total
 
 
+SPECS = [
+    {
+        "folder": "grade-1",
+        "label": "Grade 1",
+        "font_size": 16,
+        "question_size": 13,
+        "seed": 101,
+        "module": "passages_elements.grade1",
+    },
+    {
+        "folder": "grade-2",
+        "label": "Grade 2",
+        "font_size": 15,
+        "question_size": 12,
+        "seed": 202,
+        "module": "passages_elements.grade2",
+    },
+    {
+        "folder": "grade-3",
+        "label": "Grade 3",
+        "font_size": 13,
+        "question_size": 12,
+        "seed": 303,
+        "module": "passages_elements.grade3",
+    },
+    {
+        "folder": "grade-4",
+        "label": "Grade 4",
+        "font_size": 12,
+        "question_size": 11,
+        "seed": 404,
+        "module": "passages_elements.grade4",
+    },
+    {
+        "folder": "grade-5",
+        "label": "Grade 5",
+        "font_size": 12,
+        "question_size": 11,
+        "seed": 505,
+        "module": "passages_elements.grade5",
+    },
+]
+
+
+def load_specs(only):
+    import importlib
+
+    specs = []
+    for spec in SPECS:
+        if only and spec["folder"] not in only and spec["label"].lower() not in only:
+            continue
+        module = importlib.import_module(spec["module"])
+        loaded = dict(spec)
+        loaded["passages"] = module.PASSAGES
+        specs.append(loaded)
+    if not specs:
+        names = ", ".join(spec["folder"] for spec in SPECS)
+        raise SystemExit(f"No matching grade. Choose from: {names}")
+    return specs
+
+
 def main():
-    passages = copy.deepcopy(PASSAGES)
-    place_answers(passages, SEED)
-    place_events(passages, SEED + 1)
-    errors = validate(passages)
+    only = set(sys.argv[1:])
+    prepared = []
+    for spec in load_specs(only):
+        passages = copy.deepcopy(spec["passages"])
+        place_answers(passages, spec["seed"])
+        place_events(passages, spec["seed"] + 1)
+        prepared.append((spec, passages))
+    errors = []
+    for spec, passages in prepared:
+        errors.extend(validate(passages, spec))
     if errors:
         raise SystemExit("\n".join(errors))
-    OUT_ROOT.mkdir(parents=True, exist_ok=True)
-    student_path = OUT_ROOT / STUDENT_NAME
-    key_path = OUT_ROOT / KEY_NAME
-    leading = write_student_packet(student_path, passages)
-    key_pages = write_answer_key(key_path, passages)
-    target = story_line_target(FONT_SIZE)
-    print(
-        f"Wrote {student_path} ({PASSAGE_COUNT} pages, "
-        f"story leading {leading:.1f}, line target {target})"
-    )
-    print(f"Wrote {key_path} ({key_pages} pages)")
+    for spec, passages in prepared:
+        folder = OUT_ROOT / spec["folder"]
+        folder.mkdir(parents=True, exist_ok=True)
+        student_path = folder / STUDENT_NAME
+        key_path = folder / KEY_NAME
+        leading = write_student_packet(student_path, passages, spec)
+        key_pages = write_answer_key(key_path, passages, spec)
+        target = story_line_target(spec["font_size"])
+        print(
+            f"Wrote {student_path} ({PASSAGE_COUNT} pages, "
+            f"story leading {leading:.1f}, line target {target})"
+        )
+        print(f"Wrote {key_path} ({key_pages} pages)")
 
 
 if __name__ == "__main__":

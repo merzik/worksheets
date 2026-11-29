@@ -499,20 +499,23 @@ Passages live in `scripts/passages_mc/`. Each one needs a title, the main charac
 
 ### Character, setting, and order
 
-`python scripts/reading_comp_elements.py` writes a 30-page student packet and a compact answer key for grade 1.
+`python scripts/reading_comp_elements.py` writes a 30-page student packet and a compact answer key for each of grades 1 through 5. Pass an optional folder name, such as `grade-5`, to rebuild one grade.
 
-| | |
-| --- | --- |
-| Student packet | `reading-comp/grade-1/character-setting-order.pdf` |
-| Answer key | `reading-comp/grade-1/character-setting-order-answer-key.pdf` |
+| Grade | Student packet | Answer key |
+| --- | --- | --- |
+| 1 | `reading-comp/grade-1/character-setting-order.pdf` | `reading-comp/grade-1/character-setting-order-answer-key.pdf` |
+| 2 | `reading-comp/grade-2/character-setting-order.pdf` | `reading-comp/grade-2/character-setting-order-answer-key.pdf` |
+| 3 | `reading-comp/grade-3/character-setting-order.pdf` | `reading-comp/grade-3/character-setting-order-answer-key.pdf` |
+| 4 | `reading-comp/grade-4/character-setting-order.pdf` | `reading-comp/grade-4/character-setting-order-answer-key.pdf` |
+| 5 | `reading-comp/grade-5/character-setting-order.pdf` | `reading-comp/grade-5/character-setting-order-answer-key.pdf` |
 
-Each page is one story. The story fills the top half of the page. The bottom half has three questions. The student marks who the main character is and what the setting is. Each of those has four choices. Then the student numbers four events from 1 to 4 in the order they happened. The events are printed out of order.
+Each page is one story at an intermediate level for that grade. The story fills the top half of the page. The bottom half has three questions. The student marks who the main character is and what the setting is. Each of those has four choices. Then the student numbers four events from 1 to 4 in the order they happened. The events are printed out of order, each with an underlined blank.
 
-The story is 16 pt. The header has the title, Grade 1, a name line, and a date line. The footer says which passage it is, such as "Passage 4 of 30."
+Type size steps down by grade: 16 pt in grade 1, 15 pt in grade 2, 13 pt in grade 3, and 12 pt in grades 4 and 5. The header has the title, the grade, a name line, and a date line. The footer says which passage it is, such as "Passage 4 of 30."
 
 The answer key lists the passage number, the title, the character choice, the setting choice, and the four events with the numbers in the order they are printed on the page.
 
-Stories live in `scripts/passages_elements/grade1.py`. Each one needs a title, the main character, the setting, three other character choices, three other settings, the story, and four events in story order. At least two of the other characters are named in the story. The script shuffles the choices and the events. It stops if there are not 30 stories, if a story does not fill about half a page, or if a question does not fit in its box.
+Stories live in `scripts/passages_elements/`. Each one needs a title, the main character, the setting, three other character choices, three other settings, the story, and four events in story order. At least two of the other characters are named in the story. The script shuffles the choices and the events. It stops if a grade does not have 30 stories, if a story does not fill about half a page, or if a question does not fit in its box.
 
 ### Seasonal story starters
 

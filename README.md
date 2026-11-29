@@ -63,8 +63,10 @@ python scripts/word_problems_2digit_fall_winter.py
 python scripts/word_problems_2digit_multistep.py
 python scripts/word_problems_2digit_multistep_fall_winter.py
 python scripts/word_problems_onestep.py
+python scripts/word_problems_onestep_set2.py
 python scripts/word_problems_onestep_fall_winter.py
 python scripts/word_problems.py
+python scripts/word_problems_set2.py
 python scripts/word_problems_fall_winter.py
 python scripts/subtraction_3digit.py
 python scripts/addition_subtraction_2digit.py
@@ -187,6 +189,16 @@ The script does the arithmetic. It stops without writing the PDFs if a problem b
 
 Keep a story to two short sentences so it fits.
 
+A second set uses the same layout and rules with new numbers (not repeated from set 1). The student packet is 40 pages and 200 problems.
+
+| | |
+| --- | --- |
+| Script | `scripts/word_problems_onestep_set2.py` |
+| Student packet | `math/word-problems/addition-subtraction-3-digit-2.pdf` |
+| Answer key | `math/word-problems/addition-subtraction-3-digit-2-answer-key.pdf` |
+
+The script imports layout helpers from `scripts/word_problems_onestep.py`. It builds 200 stories from the same templates as set 1 and the fall-and-winter companion, with a fixed random seed so runs stay reproducible.
+
 A fall-and-winter companion uses the same 20 pages, 100 problems, and three-digit rules. The header says "Fall and Winter Word Problems."
 
 | | |
@@ -299,6 +311,16 @@ The script does the arithmetic. It stops without writing the PDFs if a problem b
 - A story is too long to fit above its answer line
 
 Keep a story to two or three short sentences so it fits.
+
+A second set uses the same layout and rules with new numbers (not repeated from set 1). The student packet is 20 pages and 100 problems.
+
+| | |
+| --- | --- |
+| Script | `scripts/word_problems_set2.py` |
+| Student packet | `math/word-problems/addition-subtraction-3-digit-multistep-2.pdf` |
+| Answer key | `math/word-problems/addition-subtraction-3-digit-multistep-2-answer-key.pdf` |
+
+The script imports layout helpers from `scripts/word_problems.py`. It builds 100 stories from the same templates as set 1 and the fall-and-winter companion, with a fixed random seed so runs stay reproducible.
 
 A fall-and-winter companion uses the same 10 pages, 50 problems, and three-digit rules. The header says "Fall and Winter Word Problems."
 

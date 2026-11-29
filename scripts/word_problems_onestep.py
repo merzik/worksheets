@@ -1039,11 +1039,11 @@ def apply_op(left, op, right):
     raise ValueError(f"Unknown operation: {op}")
 
 
-def build_problems(raw_problems):
-    if len(raw_problems) != STUDENT_PAGES * PROBLEMS_PER_PAGE:
-        raise ValueError(
-            f"Expected {STUDENT_PAGES * PROBLEMS_PER_PAGE} problems, got {len(raw_problems)}"
-        )
+def build_problems(raw_problems, student_pages=None):
+    pages = student_pages if student_pages is not None else STUDENT_PAGES
+    expected = pages * PROBLEMS_PER_PAGE
+    if len(raw_problems) != expected:
+        raise ValueError(f"Expected {expected} problems, got {len(raw_problems)}")
 
     problems = []
     for index, raw in enumerate(raw_problems, start=1):
@@ -1122,13 +1122,13 @@ def draw_student_header(c, title=DEFAULT_TITLE):
     return y - 8
 
 
-def number_column_width():
-    return pdfmetrics.stringWidth("100. ", "Helvetica-Bold", STORY_SIZE)
+def number_column_width(max_number):
+    return pdfmetrics.stringWidth(f"{max_number}. ", "Helvetica-Bold", STORY_SIZE)
 
 
-def draw_problem(c, number, problem, slot_top, slot_height):
+def draw_problem(c, number, problem, slot_top, slot_height, max_number):
     number_label = f"{number}."
-    number_width = number_column_width()
+    number_width = number_column_width(max_number)
     text_width = PAGE_W - LEFT - RIGHT - number_width
     lines = wrap_text(problem["text"], "Helvetica", STORY_SIZE, text_width)
 
@@ -1155,12 +1155,14 @@ def draw_problem(c, number, problem, slot_top, slot_height):
     c.line(LEFT + number_width + answer_width, answer_y - 2, PAGE_W - RIGHT, answer_y - 2)
 
 
-def write_student_packet(path, problems, title=DEFAULT_TITLE):
+def write_student_packet(path, problems, title=DEFAULT_TITLE, student_pages=None):
+    pages = student_pages if student_pages is not None else STUDENT_PAGES
+    max_number = len(problems)
     c = canvas.Canvas(str(path), pagesize=letter)
     c.setTitle(title)
     content_bottom = 46
 
-    for page in range(STUDENT_PAGES):
+    for page in range(pages):
         if page:
             c.showPage()
         content_top = draw_student_header(c, title)
@@ -1169,8 +1171,10 @@ def write_student_packet(path, problems, title=DEFAULT_TITLE):
         for offset in range(PROBLEMS_PER_PAGE):
             number = start + offset + 1
             slot_top = content_top - offset * slot_height
-            draw_problem(c, number, problems[number - 1], slot_top, slot_height)
-        draw_page_number(c, page + 1, STUDENT_PAGES)
+            draw_problem(
+                c, number, problems[number - 1], slot_top, slot_height, max_number
+            )
+        draw_page_number(c, page + 1, pages)
 
     c.save()
 
